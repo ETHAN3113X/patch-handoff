@@ -8,9 +8,12 @@
 
 <p align="center">从 Codex 安装并启用项目钩子，由独立审查者看实际 diff 和测试。批准绑定到具体补丁，本机合成构建还会验证打包使用的产物是否对应这次审核。</p>
 
-<p align="center"><a href="#快速开始">快速开始</a> · <a href="#工作流">工作流</a> · <a href="#项目级安装">项目级安装</a> · <a href="docs/MITNC.md">MITNC 指南</a> · <a href="README.md">English</a></p>
+<p align="center"><a href="#快速开始">快速开始</a> · <a href="#工作流">工作流</a> · <a href="#项目级安装">项目级安装</a> · <a href="#github-合并门禁">合并门禁</a> · <a href="docs/MITNC.md">MITNC 指南</a> · <a href="README.md">English</a></p>
 
-<p align="center"><a href="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml"><img src="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml/badge.svg" alt="合成验收"></a></p>
+<p align="center">
+  <a href="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml"><img src="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml/badge.svg?branch=main&amp;event=push" alt="main 分支的合成验收状态"></a>
+  <a href="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/github-code-scanning/codeql"><img src="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main" alt="main 分支的 CodeQL 扫描状态"></a>
+</p>
 
 ## 为什么做这个
 
@@ -40,6 +43,17 @@ flowchart LR
 | **打包前** | macOS 合成示例核对同一次审核构建的 app 与 helper，替换产物会被拒。 |
 
 这是可运行的参考实现。生产项目需接入自己的 hooks、审查人身份、合并和构建流程。规则告警交给审查者核实。 [完整流程](docs/WORKFLOW.md)
+
+## GitHub 合并门禁
+
+合入本仓库的 `main` 前，PR 必须通过以下两项检查。[生效中的规则集](https://github.com/ETHAN3113X/patch-handoff/rules/30240327)
+
+| 必过检查 | GitHub 会拦什么 |
+| --- | --- |
+| **CodeQL** | 默认配置扫描 Python 和 GitHub Actions。扫描还在等待结果，或本次改动新增高危、严重安全告警或错误级别的代码扫描告警时，PR 无法合入。 |
+| **Synthetic acceptance** | 必过的 `acceptance` 作业运行公开的合成用例。检查缺失或失败时，PR 无法合入。 |
+
+发现安全问题时，请走 [GitHub 私密漏洞报告入口](https://github.com/ETHAN3113X/patch-handoff/security/advisories/new)。[安全政策](SECURITY.md)列出了合成复现需要提供的信息。
 
 ## 快速开始
 
