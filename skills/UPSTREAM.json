@@ -1,0 +1,20 @@
+{
+  "repository": "https://github.com/addyosmani/agent-skills",
+  "ref": "6d9652ef3c1d10676d2bd61284e66c86cd3c6b41",
+  "license": "MIT",
+  "file_sha256": {
+    "security-and-hardening": {
+      "LICENSE": "6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7",
+      "SKILL.md": "61eb8050566ffab5ab0f891c247cacae615f685b83f0d9e02283561761ea692b",
+      "references/hardening-patterns.md": "30823c1650d32776636382a239ed1553d2f89020a10ff5b0d3aa9ed1063aeaca",
+      "references/shared/security-checklist.md": "f3b3c226fad0c11df5c2e4f658c045064954ced9b5dca460ea92a0c33babf8d0"
+    },
+    "code-review-and-quality": {
+      "LICENSE": "6f202f8bd568cd730dbb2b0d1f8e243bc74c2fa1f64dbce9b2c7ea08bd5c9fd7",
+      "SKILL.md": "56a436f56ccc9863081f57ea779f7a8c5b043eab13c3031240d23582d849313d",
+      "references/shared/agent-first-clis.md": "3ed1e7200a9abde33a251b9b3f3df5d0886145cf89858829c915f70c9203cb60",
+      "references/shared/performance-checklist.md": "ce946457d4a502846e781a2747cf6af50bcc79b1957a66dc024f50557e8982e1",
+      "references/shared/security-checklist.md": "f3b3c226fad0c11df5c2e4f658c045064954ced9b5dca460ea92a0c33babf8d0"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "patch-handoff",
+  "description": "Local Claude Code tamper checks, independent Codex review, and an MITNC release guide. Includes pinned skills and a runnable synthetic demo.",
+  "topics": [
+    "agent-security",
+    "ai-code-review",
+    "claude-code",
+    "codex",
+    "local-first",
+    "secret-scanning",
+    "supply-chain-security",
+    "build-provenance",
+    "mitnc"
+  ]
+}
