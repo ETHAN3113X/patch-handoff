@@ -8,9 +8,12 @@
 
 <p align="center">Install from Codex, activate the project hooks, and have an independent reviewer check the exact patch. The build demo verifies the resulting artifacts before packaging.</p>
 
-<p align="center"><a href="#quick-start">Quick start</a> · <a href="#workflow">Workflow</a> · <a href="#install-in-a-project">Install in a project</a> · <a href="docs/MITNC.md">MITNC guide</a> · <a href="README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="#quick-start">Quick start</a> · <a href="#workflow">Workflow</a> · <a href="#install-in-a-project">Install in a project</a> · <a href="#github-merge-gates">Merge gates</a> · <a href="docs/MITNC.md">MITNC guide</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
-<p align="center"><a href="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml"><img src="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml/badge.svg" alt="Synthetic acceptance"></a></p>
+<p align="center">
+  <a href="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml"><img src="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml/badge.svg?branch=main&amp;event=push" alt="Synthetic acceptance status on main"></a>
+  <a href="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/github-code-scanning/codeql"><img src="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/github-code-scanning/codeql/badge.svg?branch=main" alt="CodeQL status on main"></a>
+</p>
 
 ## Why I built it
 
@@ -40,6 +43,17 @@ flowchart LR
 | **Before packaging** | The synthetic macOS demo binds its app and helper to one reviewed build and rejects substituted artifacts. |
 
 This is a runnable reference. A production team connects its own native hooks, reviewer identity, merge controls and build pipeline. Static matches are leads for a reviewer. [Full workflow](docs/WORKFLOW.md)
+
+## GitHub merge gates
+
+This repository requires both checks for pull requests targeting `main`. [Active ruleset](https://github.com/ETHAN3113X/patch-handoff/rules/30240327)
+
+| Required check | What GitHub enforces |
+| --- | --- |
+| **CodeQL** | Default Setup scans Python and GitHub Actions. GitHub waits for results and blocks new high or critical security alerts and new error-level code scanning findings. |
+| **Synthetic acceptance** | The required `acceptance` job runs the public synthetic tests. A missing or failed check blocks the merge. |
+
+Found a security issue? Use [private vulnerability reporting](https://github.com/ETHAN3113X/patch-handoff/security/advisories/new). The [security policy](SECURITY.md) lists what to include in a synthetic reproduction.
 
 ## Quick start
 
