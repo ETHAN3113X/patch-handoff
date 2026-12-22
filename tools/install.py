@@ -5,17 +5,18 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import shlex
 import shutil
 import sys
 import tempfile
 
+from client_policy import require_codex
 
 ROOT = Path(__file__).resolve().parent.parent
-AGENTS = {'codex': '.agents/skills', 'claude-code': '.claude/skills'}
 SKILLS = ('security-and-hardening', 'code-review-and-quality')
 KIT_FILES = ('tools/guard.py', 'examples/acceptance.py', 'docs/WORKFLOW.md',
              'docs/MINIMUM-CONTEXT.md', 'docs/MITNC.md', 'THIRD_PARTY_NOTICES.md',
-             'skills/UPSTREAM.json')
+             'skills/UPSTREAM.json', 'tools/client_policy.py', 'tools/project_hook.py', 'LICENSE')
 
 
 def verify_skills():
@@ -48,37 +49,41 @@ def same_tree(before, after):
     return file_map(before) == file_map(after)
 
 
-def setup_instructions(target, clients, activate):
-    if not activate:
-        return []
-    template = (ROOT / 'templates/PROJECT-INSTRUCTIONS.md').read_bytes()
-    items = {}
-    if 'codex' in clients:
-        items['AGENTS.md'] = template
-    if 'claude-code' in clients:
-        items['CLAUDE.md'] = b'@AGENTS.md\n' if 'codex' in clients else template
+def setup_instructions(target):
+    hook = target / 'tools/patch-handoff/tools/project_hook.py'
+    argv = [sys.executable, '-B', str(hook), '--project', str(target)]
+    hooks = {}
+    for event in ('SessionStart', 'PreToolUse', 'Stop'):
+        command = shlex.join([*argv, event])
+        hooks[event] = [{'hooks': [{'type': 'command', 'command': command, 'timeout': 20}]}]
+    items = {
+        'AGENTS.md': (ROOT / 'templates/PROJECT-INSTRUCTIONS.md').read_bytes(),
+        'CLAUDE.md': (ROOT / 'CLAUDE.md').read_bytes(),
+        '.claude/settings.json': (ROOT / '.claude/settings.json').read_bytes(),
+        '.codex/hooks.json': (json.dumps({'hooks': hooks}, indent=2) + '\n').encode(),
+    }
     pending = []
     for name, body in items.items():
         path = target / name
+        check_destination(target, path.parent)
         if path.is_symlink() or (path.exists() and (not path.is_file() or path.read_bytes() != body)):
-            raise ValueError(f'Activation conflicts with {name}. Install without --activate and merge the template by review.')
+            raise ValueError(f'Activation conflicts with {name}. Use a clean project or reconcile the settings by review.')
         if not path.exists():
             pending.append((path, body))
     return pending
 
 
-def install(target, agent, dry_run, activate=False):
+def install(target, dry_run):
+    require_codex()
     verify_skills()
-    clients = tuple(AGENTS) if agent == 'both' else (agent,)
-    instructions = setup_instructions(target, clients, activate)
+    instructions = setup_instructions(target)
     with tempfile.TemporaryDirectory(prefix='patch-handoff-install-') as folder:
         bundled = Path(folder) / 'kit'
         for rel in KIT_FILES:
             dst = bundled / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / rel, dst)
-        plans = [(ROOT / 'skills' / name, target / AGENTS[client] / name)
-                 for client in clients for name in SKILLS]
+        plans = [(ROOT / 'skills' / name, target / '.agents/skills' / name) for name in SKILLS]
         plans.append((bundled, target / 'tools' / 'patch-handoff'))
         changes = []
         for source, destination in plans:
@@ -99,23 +104,29 @@ def install(target, agent, dry_run, activate=False):
         created = []
         created_instructions = []
         parent_dirs = []
+
+        def make_parents(destination):
+            for parent in reversed(destination.parents):
+                if target in parent.parents and not parent.exists():
+                    parent.mkdir()
+                    parent_dirs.append(parent)
+
         try:
             for source, destination in changes:
                 check_destination(target, destination)
-                for parent in reversed(destination.parents):
-                    if target in parent.parents and not parent.exists():
-                        parent.mkdir()
-                        parent_dirs.append(parent)
+                make_parents(destination)
                 # Reserve only an absent directory, then copy the verified local payload.
                 destination.mkdir()
                 created.append(destination)
                 shutil.copytree(source, destination, dirs_exist_ok=True)
                 print(f'Installed: {destination.relative_to(target)}')
             for path, body in instructions:
+                check_destination(target, path.parent)
+                make_parents(path)
                 with path.open('xb') as file:
                     created_instructions.append(path)
                     file.write(body)
-                print(f'Activated project instructions: {path.relative_to(target)}')
+                print(f'Installed project policy: {path.relative_to(target)}')
         except OSError:
             for path in reversed(created_instructions):
                 path.unlink()
@@ -127,20 +138,21 @@ def install(target, agent, dry_run, activate=False):
                 except OSError:
                     pass
             raise
+        print('Open the target in a new Codex session and review its hooks in /hooks. Trusted hooks run automatically.')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', type=Path, required=True, help='existing local project directory')
-    parser.add_argument('--agent', choices=(*AGENTS, 'both'), default='both')
+    parser.add_argument('--agent', choices=('codex',), default='codex')
     parser.add_argument('--dry-run', action='store_true')
-    parser.add_argument('--activate', action='store_true', help='create missing local project instructions using the review workflow')
+    parser.add_argument('--activate', action='store_true', help='compatibility flag; project activation is now part of installation')
     args = parser.parse_args()
     try:
         target = args.target.expanduser().resolve(strict=True)
         if not target.is_dir() or target in (Path(target.anchor), Path.home().resolve()):
             raise ValueError('Choose an existing project directory.')
-        install(target, args.agent, args.dry_run, args.activate)
+        install(target, args.dry_run)
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(f'Installation stopped: {error}', file=sys.stderr)
         return 2

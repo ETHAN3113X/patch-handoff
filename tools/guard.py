@@ -17,6 +17,8 @@ import subprocess
 import sys
 import tempfile
 
+from client_policy import ClientRefused, reject_claude
+
 
 ROOT = Path(tempfile.gettempdir()).resolve() / f'patch-handoff-{os.getuid()}'
 SOURCE_SUFFIXES = {'.py', '.swift', '.js', '.ts'}
@@ -325,9 +327,10 @@ def main():
         p.error('package-demo requires --build')
     os.umask(0o077)
     try:
+        reject_claude()
         with operator_lock():
             execute(args)
-    except Refused as e:
+    except (Refused, ClientRefused) as e:
         print(f'Blocked: {e}', file=sys.stderr)
         return 2
     except (OSError, ValueError, subprocess.SubprocessError):

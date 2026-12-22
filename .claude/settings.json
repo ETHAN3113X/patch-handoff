@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "defaultMode": "dontAsk",
+    "deny": ["*"],
+    "disableBypassPermissionsMode": "disable",
+    "disableAutoMode": "disable"
+  },
+  "autoMemoryEnabled": false,
+  "enableAllProjectMcpServers": false,
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "printf '%s\\n' '{\"decision\":\"block\",\"reason\":\"Patch Handoff only supports Codex in this workspace.\"}'"
+          }
+        ]
+      }
+    ]
+  }
+}

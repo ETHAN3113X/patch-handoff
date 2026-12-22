@@ -1,13 +1,9 @@
-# Local AI handoff
+# Patch Handoff · Local Codex workflow
 
 | Phase | Required check |
 | --- | --- |
-| **Before writing** | Use `security-and-hardening` to check proposed scope, dependencies, privileges and outbound data. Start from a minimal local candidate. |
-| **After writing** | Use `code-review-and-quality` to verify the change against the task. Compare tests, lockfiles, permissions and external data destinations. |
-| **Before delivery** | Use a separate reviewer. Record approval only for the exact reviewed digest. The author must never approve their own patch. |
+| Before editing | Use `security-and-hardening` to check scope, dependencies, privileges and outbound data. |
+| After editing | Use `code-review-and-quality` to compare actual behavior, tests, lockfiles, permissions and outbound data. |
+| Before delivery | Use a separate reviewer. Record approval only for the exact reviewed digest. |
 
-```sh
-python3 -B tools/patch-handoff/examples/acceptance.py
-```
-
-For a real handoff, follow `tools/patch-handoff/docs/WORKFLOW.md`. Keep credentials, customer data and audit receipts local. Get project-specific permission before adding hooks, publishing or changing existing licenses.
+Use Codex and review the installed project hooks normally in `/hooks`. Trusted hooks start checks automatically. For a synthetic test, run `python3 -B tools/patch-handoff/examples/acceptance.py`. Keep credentials and local receipts in the approved workspace. The target project's existing license is separate from the toolkit license.

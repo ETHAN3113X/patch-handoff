@@ -1,6 +1,6 @@
 {
   "name": "patch-handoff",
-  "description": "An independent review gate for AI-written code. Check Claude Code changes, approve the exact patch with Codex review, and verify what ships. Includes an MITNC guide.",
+  "description": "A Codex-only local review gate for AI-written patches. Verify scope, approve the exact diff, and check build artifacts. Original work under MITNC-1.0.",
   "topics": [
     "agent-security",
     "ai-code-review",

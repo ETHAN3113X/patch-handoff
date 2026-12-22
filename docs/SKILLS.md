@@ -18,6 +18,5 @@ flowchart LR
 | Client | Explicit invocation |
 | --- | --- |
 | Codex | `$security-and-hardening` or `$code-review-and-quality` |
-| Claude Code | `/security-and-hardening` or `/code-review-and-quality` |
 
-The install utility verifies the [pinned manifest](../skills/UPSTREAM.json) and writes only to the chosen project. Both Skill trees are preserved as upstream work by Addy Osmani with their MIT notices. Curated by [ethan3113x](https://github.com/ETHAN3113X).
+The Codex-only install utility verifies the [pinned manifest](../skills/UPSTREAM.json) and writes only to the chosen project. Both Skill trees are preserved as upstream work by Addy Osmani with their MIT notices. Curated by [ethan3113x](https://github.com/ETHAN3113X).

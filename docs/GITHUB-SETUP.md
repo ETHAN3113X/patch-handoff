@@ -15,7 +15,7 @@
 - [ ] Confirm the intended GitHub owner, repository name and visibility.
 - [ ] Verify the exact file list and preserve both upstream Skill licenses.
 - [ ] Keep private source, customer files, credentials, receipts and package outputs in the authorized workspace.
-- [ ] Confirm separately before adding or changing a license.
+- [ ] Keep the applied [MITNC-1.0 license](../LICENSE) for the original materials and the two MIT notices for bundled Skills.
 - [ ] Open both READMEs, the install guide and acceptance entry on the final public repository.
 
 > [!TIP]

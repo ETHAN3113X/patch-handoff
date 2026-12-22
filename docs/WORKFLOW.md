@@ -30,7 +30,7 @@ python3 tools/guard.py begin "$TRUSTED_PROJECT" --candidate "$CANDIDATE"
 
 ## 2. Audit and independently review
 
-In an integrated repository, lifecycle hooks can make a baseline, observe attempts and reconcile at handoff. Native hooks require approval and testing in each target client. [Claude Code hooks](https://code.claude.com/docs/en/hooks) · [Codex hooks](https://learn.chatgpt.com/docs/hooks)
+The Codex installer adds project hooks that start a local baseline, block covered attempts and reconcile at handoff after the operator trusts them. Validate native hook behavior in the target project. [Codex hooks](https://learn.chatgpt.com/docs/hooks)
 
 ```sh
 python3 tools/guard.py check "$REVIEW_ID"
