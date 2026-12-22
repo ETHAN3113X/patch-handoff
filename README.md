@@ -2,15 +2,15 @@
   <img src="docs/assets/patch-handoff-hero.jpg" alt="Patch Handoff in raised metal lettering, framed by layered green glass and review cards." width="960">
 </p>
 
-# Patch Handoff
+<h1 align="center">Patch Handoff</h1>
 
-**Independently review AI-written changes before they ship.**
+<p align="center"><strong>Independently review AI-written changes before they ship.</strong></p>
 
-Claude Code writes the candidate. Codex or a second reviewer checks the diff. Approval stays tied to the exact patch, and the build demo verifies the resulting artifacts before packaging.
+<p align="center">Claude Code writes the candidate. Codex or a second reviewer checks the diff. Approval stays tied to the exact patch, and the build demo verifies the resulting artifacts before packaging.</p>
 
-[Quick start](#quick-start) · [Workflow](#workflow) · [Install in a project](#install-in-a-project) · [MITNC guide](docs/MITNC.md) · [简体中文](README.zh-CN.md)
+<p align="center"><a href="#quick-start">Quick start</a> · <a href="#workflow">Workflow</a> · <a href="#install-in-a-project">Install in a project</a> · <a href="docs/MITNC.md">MITNC guide</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
-[![Synthetic acceptance](https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml/badge.svg)](https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml)
+<p align="center"><a href="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml"><img src="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml/badge.svg" alt="Synthetic acceptance"></a></p>
 
 ## Why I built it
 

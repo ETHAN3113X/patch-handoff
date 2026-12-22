@@ -2,15 +2,15 @@
   <img src="docs/assets/patch-handoff-hero.jpg" alt="Patch Handoff 立体金属字、叠层玻璃与待审核补丁。" width="960">
 </p>
 
-# Patch Handoff
+<h1 align="center">Patch Handoff</h1>
 
-**AI 写完代码，交付前再做一次独立审核。**
+<p align="center"><strong>AI 写完代码，交付前再做一次独立审核。</strong></p>
 
-Claude Code 在候选副本里写。Codex 或另一位审查者看实际 diff 和测试。批准绑定到具体补丁，本机合成构建还会验证打包使用的产物是否对应这次审核。
+<p align="center">Claude Code 在候选副本里写。Codex 或另一位审查者看实际 diff 和测试。批准绑定到具体补丁，本机合成构建还会验证打包使用的产物是否对应这次审核。</p>
 
-[快速开始](#快速开始) · [工作流](#工作流) · [项目级安装](#项目级安装) · [MITNC 指南](docs/MITNC.md) · [English](README.md)
+<p align="center"><a href="#快速开始">快速开始</a> · <a href="#工作流">工作流</a> · <a href="#项目级安装">项目级安装</a> · <a href="docs/MITNC.md">MITNC 指南</a> · <a href="README.md">English</a></p>
 
-[![合成验收](https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml/badge.svg)](https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml)
+<p align="center"><a href="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml"><img src="https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml/badge.svg" alt="合成验收"></a></p>
 
 ## 为什么做这个
 
