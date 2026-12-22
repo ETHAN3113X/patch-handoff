@@ -37,6 +37,7 @@ def test(mac):
         write(target, 'src/Helper.swift', 'print("Synthetic helper")\n')
         write(target, 'tests/smoke.txt', 'baseline control\n')
         write(target, 'package-lock.json', '{"lockfileVersion":3}\n')
+        write(target, 'tools/patch-handoff/examples/acceptance.py', Path(__file__).read_text(encoding='utf-8'))
         shutil.copytree(target, candidate)
         (candidate/'nested/.git').mkdir(parents=True)
         (candidate/'build/node_modules').mkdir(parents=True)
@@ -53,9 +54,12 @@ def test(mac):
         write(candidate, 'package-lock.json', '{"lockfileVersion":2}\n')
         run('check', token, code=2)
         write(candidate, 'package-lock.json', '{"lockfileVersion":3}\n')
-        write(candidate, 'src/App.swift', 'let password = "only-synthetic-FIXTURE-1234"\n')
+        synthetic_value = 'only-synthetic-FIXTURE-1234'
+        write(candidate, 'src/App.swift', f'let password = {json.dumps(synthetic_value)}\n')
         run('check', token, code=2)
-        assert 'only-synthetic-FIXTURE' not in (guard.ROOT/token/'review.json').read_text()
+        receipt = (guard.ROOT/token/'review.json').read_text()
+        assert {'path': 'src/App.swift', 'rule': 'literal_credential'} in json.loads(receipt)['findings']
+        assert synthetic_value not in receipt
         write(candidate, 'src/App.swift', 'print("Reviewed sample")\n')
         review = run('check', token)
         assert '+print("Reviewed sample")' in run('diff', token)
