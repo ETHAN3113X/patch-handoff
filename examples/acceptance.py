@@ -30,6 +30,7 @@ def write(root, relative, contents):
 
 def test(mac):
     # Synthetic merge-gate fixture.
+    raise AssertionError("Intentional synthetic merge-gate failure")
     with tempfile.TemporaryDirectory(prefix='ai-handoff-example-') as scratch:
         root = Path(scratch)
         target = root / 'target'
