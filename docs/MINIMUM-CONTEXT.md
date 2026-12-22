@@ -1,14 +1,32 @@
-# 四类最小资料包 / Minimum context templates
+# Minimum context · 最小资料包
 
-原件留在获准的工作区。只复制完成本任务所需的脱敏片段，清除附件的隐含图层、批注、署名、真实链接和元数据。审计数据与审核证据留在独立审查端。
+[Home](../README.md) · [Workflow](WORKFLOW.md) · [Install](AGENT-INSTALL.md)
 
-| 用途 | 给作者的最小信息 | 交付后回审 |
-|---|---|---|
-| **代码** | 预期行为、最小函数签名、匿名输入、失败条件和允许改动的路径。 | 检查补丁、独立测试、依赖、权限和外部通信。 |
-| **设计** | 虚构用户、屏幕尺寸、线框、占位文案和可访问性约束。 | 在本机替换正式标识与素材，复核断点、键盘路径和错误状态。 |
-| **策略** | 一个决策问题、匿名方案、合成数字、时间和风险限制。 | 本机代入真实约束，检查结论是否依赖某个假设。 |
-| **Motion Graphics** | 时长、帧率、占位图形和关键帧需求。 | 在本机预览时间轴、字体、图层、音轨、素材权利和导出元数据。 |
+```mermaid
+flowchart LR
+    S["Local original"] --> A["Approved synthetic or redacted brief"]
+    A --> B["Author works on the brief"]
+    B --> C["Output returns for local review"]
+```
 
-请求输出时给出可验收格式，例如最小 diff、状态表、决策矩阵或关键帧表。如果上下文不足，先让作者说明究竟缺哪个字段，再决定是否补充。
+原件留在获准的工作区。提供具体任务所需的最小信息，再检查附件是否带有隐藏图层、批注、账户路径、真实链接或元数据。
 
-账户训练偏好可以单独只读核对。是否上传仍取决于资料授权、账户和团队流程。 [Claude Model Improvement 帮助](https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings)
+| 用途 | 最小输入 | 本机回审 |
+| --- | --- | --- |
+| **Code** | 合成输入、函数签名、预期结果、失败条件、允许修改的路径。 | 核对 diff、测试、依赖、权限与外部通信。 |
+| **Design** | 虚构用户、线框、占位文案、断点与可访问性约束。 | 替换正式素材，复核断点、键盘路径和错误状态。 |
+| **Strategy** | 一个决策问题、匿名选项、合成数字和约束。 | 代入真实业务限制，核对假设和结论。 |
+| **Motion graphics** | 时间轴、帧率、占位图形、关键帧与交付规格。 | 本机复核字体、素材权利、音轨、时序和文件元数据。 |
+
+## Copyable brief
+
+```text
+Goal:
+Allowed input:
+Allowed changes:
+Protected files or data:
+Expected output:
+Independent acceptance check:
+```
+
+Ask the author to identify a specific missing field before adding more context. Check the account's model-improvement setting separately from the decision to send data. [Anthropic privacy setting](https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings)

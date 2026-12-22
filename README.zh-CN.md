@@ -1,51 +1,80 @@
+<p align="center">
+  <img src="docs/assets/patch-handoff-hero.jpg" alt="Patch Handoff 立体金属字、叠层玻璃与待审核补丁。" width="960">
+</p>
+
 # Patch Handoff
 
-[English](README.md)
+**AI 写完代码，交付前再做一次独立审核。**
 
-Claude Code 交付防篡改检查、Codex 独立审核和 MITNC 发布指南。
+Claude Code 在候选副本里写。Codex 或另一位审查者看实际 diff 和测试。批准绑定到具体补丁，本机合成构建还会验证打包使用的产物是否对应这次审核。
 
-让 AI 在最小副本里写，由独立审查者复核实际 diff 和测试。批准绑定到精确补丁，补丁变了就得重审。示例能导出获准补丁，并演示如何把打包产物绑定到审核后的本机构建。
+[快速开始](#快速开始) · [工作流](#工作流) · [项目级安装](#项目级安装) · [MITNC 指南](docs/MITNC.md) · [English](README.md)
 
-## 先跑合成验收
+[![合成验收](https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml/badge.svg)](https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml)
 
-在仓库根目录运行。需要 macOS 或 Linux 上的 Python 3.10+。
+## 为什么做这个
 
-```sh
-python3 -B examples/acceptance.py
+我想继续用 Claude Code 写代码，同时能说清楚它改了什么。一份功能正常的补丁，可能同时夹带陌生依赖、变松的测试、权限改动或额外网络请求。如果补丁也动了断言，测试全绿并不能告诉我原来的行为还在不在。
+
+AI 可能把「让测试通过」误解为允许改测试，也可能因为上下文不足，或把文件中的不可信内容当成指令而越界。工具权限越宽，这些误判越容易变成真实操作。Patch Handoff 检查范围和实际改动，由审查者判断原因和影响。 [OWASP 对过度授权的说明](https://genai.owasp.org/llm2026/llm032026-excessive-agency/)
+
+## 工作流
+
+```mermaid
+flowchart LR
+    A["最小候选副本"] --> B["预检与覆盖回执"]
+    B --> C["Claude Code 写入"]
+    C --> D["Codex 独立审 diff 与测试"]
+    D --> E["批准精确摘要"]
+    E --> F["导出到受控合入入口"]
+    F --> G["核对构建产物"]
+    B -->|"发现问题"| H["暂停并核查"]
+    E -->|"批准后补丁变了"| D
 ```
 
-验收覆盖副本预检、受保护测试和锁文件、凭据输出脱敏、无批准和旧批准拦截，以及获准补丁导出。macOS 已有 Apple Swift 工具链时，追加 `--mac` 可验证合成 `.app` 和 helper 的构建、替换拦截及本地 ad-hoc 签名。
+| 阶段 | 核对什么 |
+| --- | --- |
+| **写入前** | 检查候选副本、启动配置和凭据样式，记录已扫描、只验哈希和跳过的范围。 |
+| **批准前** | 独立审 diff 和行为测试，核对依赖、测试断言、权限与外部通信。 |
+| **交付前** | 仅导出与批准摘要一致的补丁。候选变了就重审。 |
+| **打包前** | macOS 合成示例核对同一次审核构建的 app 与 helper，替换产物会被拒。 |
 
-## 只装到项目里
+这是可运行的参考实现。生产项目需接入自己的 hooks、审查人身份、合并和构建流程。规则告警交给审查者核实。 [完整流程](docs/WORKFLOW.md)
+
+## 快速开始
+
+适用 macOS 或 Linux 上的 Python 3.10+。默认示例只用合成数据，无需模型账号。
 
 ```sh
 git clone https://github.com/ETHAN3113X/patch-handoff.git
 cd patch-handoff
+python3 -B examples/acceptance.py
+```
+
+macOS 有 Apple Swift 工具链时，可用 `python3 -B examples/acceptance.py --mac` 一并验证合成 app/helper 构建、替换拦截和本地 ad-hoc 签名。 [自动验收记录](https://github.com/ETHAN3113X/patch-handoff/actions/workflows/acceptance.yml)
+
+## 项目级安装
+
+```sh
 python3 -B tools/install.py --target "/path/to/project" --agent both --dry-run
 python3 -B tools/install.py --target "/path/to/project" --agent both
 ```
 
-只用一个客户端时，选择 `codex` 或 `claude-code`。安装脚本将两份固定版本的 Skill 放入对应项目目录，将可运行示例与指南放入 `tools/patch-handoff/`。遇到不同内容的现有文件时会停止。
+只用一端时可选 `codex` 或 `claude-code`。新项目需要项目级协作说明时加 `--activate`。遇到已有且内容不同的说明，安装器会保留原样。安装后从目标项目根目录开新会话。 [终端安装和自动化](docs/AGENT-INSTALL.md)
 
-新项目需要同时启用审查说明时，在预览和安装命令加 `--activate`。它只创建缺少的项目级说明文件，遇到已有不同说明会停下。安装后从目标项目根目录开新会话。需要明确触发时，Codex 可使用 `$security-and-hardening` 和 `$code-review-and-quality`，Claude Code 可使用 `/security-and-hardening` 和 `/code-review-and-quality`。
-
-在目标项目根目录验收：
-
-```sh
-python3 -B tools/patch-handoff/examples/acceptance.py
-```
-
-AI 打开本仓库时从 [AGENTS.md](AGENTS.md) 或 [CLAUDE.md](CLAUDE.md) 读起。详细步骤见 [AI 与团队安装指南](docs/AGENT-INSTALL.md)。
-
-## 自动验收和交付
-
-本仓库的 [GitHub Actions 工作流](.github/workflows/acceptance.yml) 在 main 推送和 PR 时跑合成验收。团队在获准的本机执行器里，可以用 `guard.py check` 检查候选，再让独立审查者批准，最后用 `guard.py export` 导出匹配该批准的补丁。旧批准或缺少批准时停止。 [终端自动化步骤](docs/AGENT-INSTALL.md#4-terminal-automation--终端自动化)
-
-| 想了解 | 入口 |
+| 入口 | 用途 |
 | --- | --- |
-| 预检、权限、测试、依赖和可疑出站检查 | [交付流程](docs/WORKFLOW.md) |
-| 写入前的安全检查与交付前的代码审查 | [security-and-hardening](skills/security-and-hardening/SKILL.md) · [code-review-and-quality](skills/code-review-and-quality/SKILL.md) |
-| 代码、设计、策略和动效的最小上下文 | [资料包模板](docs/MINIMUM-CONTEXT.md) |
-| MITNC 许可选择与发布检查 | [MITNC 指南](docs/MITNC.md) |
+| [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) | 给 AI 的项目上手说明。 |
+| [两份 Skill](docs/SKILLS.md) | 找到写入前安全检查和交付前复核。 |
+| [最小资料包](docs/MINIMUM-CONTEXT.md) | 代码、设计、策略和动效的脱敏交接。 |
+| [GitHub 设置](docs/GITHUB-SETUP.md) | 查看仓库简介、Topics 和发布检查。 |
 
-这里提供可运行的合成参考门禁。生产环境的原生 hooks、审查人身份、受保护分支和打包路径须另外接入并验收。两份上游 Skill 保留原始 MIT 署名与许可证，见 [第三方声明](THIRD_PARTY_NOTICES.md)。
+## 上游与许可
+
+| 内容 | 来源与授权 |
+| --- | --- |
+| 随附的两份 Skill | 来自 [Addy Osmani 的 Agent Skills](https://github.com/addyosmani/agent-skills/tree/6d9652ef3c1d10676d2bd61284e66c86cd3c6b41)，保留原始署名和 MIT 许可证。 [第三方声明](THIRD_PARTY_NOTICES.md) |
+| MITNC 指南 | 引用 [The Shop 的 MITNC-1.0](https://github.com/the-shop/mitnc)，用于评估哪些发布成果适用。 [阅读指南](docs/MITNC.md) |
+| Patch Handoff | 创建和整理：[ethan3113x](https://github.com/ETHAN3113X)。随附 Skill 的许可证适用于其自身。 |
+
+欢迎提交可用合成数据复现的误报或接入建议。真实日志、凭据和审计回执留在本机。

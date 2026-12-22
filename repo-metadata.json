@@ -1,6 +1,6 @@
 {
   "name": "patch-handoff",
-  "description": "Local Claude Code tamper checks, independent Codex review, and an MITNC release guide. Includes pinned skills and a runnable synthetic demo.",
+  "description": "An independent review gate for AI-written code. Check Claude Code changes, approve the exact patch with Codex review, and verify what ships. Includes an MITNC guide.",
   "topics": [
     "agent-security",
     "ai-code-review",

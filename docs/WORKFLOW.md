@@ -1,24 +1,36 @@
-# 从 AI 编写到独立交付
+# From AI draft to reviewed delivery
 
-## 1. 开始之前
+[Home](../README.md) · [Install](AGENT-INSTALL.md) · [Minimum context](MINIMUM-CONTEXT.md)
 
-保留一个受信基线。另建只含任务必要文件的候选副本，由操作者先检查，再交给作者。示例会拒绝候选里的 Git 元数据、安装目录、npm 配置、环境文件、符号链接、陌生 agent 启动配置和部分硬编码凭据。扫描回执分为已扫描、只验哈希和跳过，受保护目录边界只列入口。
+```mermaid
+sequenceDiagram
+    participant O as Local operator
+    participant A as Author agent
+    participant R as Independent reviewer
+    O->>O: Preflight and snapshot the candidate
+    O->>A: Provide approved input and edit scope
+    A-->>R: Hand off candidate changes
+    R->>R: Read exact diff and verify behavior
+    R-->>O: Approve the exact digest
+    O->>O: Recheck before export or packaging
+```
+
+## 1. Before the author opens the candidate
+
+| Keep on the operator side | Give to the author when needed |
+| --- | --- |
+| Primary working tree, receipts, credentials and production files | An isolated copy with approved source and synthetic examples |
+| Authority to approve, merge and package | A list of permitted edits, expected behavior and restricted operations |
+
+The preflight records what it scanned, hashed or skipped. It refuses unexpected startup config, install trees and certain sensitive files in the candidate. Use the [minimum context templates](MINIMUM-CONTEXT.md) when a model can be given less.
 
 ```sh
 python3 tools/guard.py begin "$TRUSTED_PROJECT" --candidate "$CANDIDATE"
 ```
 
-开工前确认允许改哪些源码、哪些测试必须保持不动，以及是否允许依赖或外部通信。需要 Claude 协助时使用最小资料包。含客户素材、密钥、内部记录或完整工作区的原件留在获准的本机或公司系统。
+## 2. Audit and independently review
 
-## 2. 编写期间
-
-作者使用沙盒中的候选副本。接入实际团队仓库时，可以在会话开始或提交提示时建基线，在工具调用前记录装包、联网等尝试，在停止时对账。回执保存文件路径、类别、时间和校验结果，避免记录原始命令参数、凭据、提示词与代码内容。发现监视缺口时由独立审核者判断证据是否足够。
-
-两种客户端都支持 hook。Claude Code 使用项目设置中的事件配置。Codex 项目 hook 要先核实来源并正常信任。先用目标客户端版本和合成样例验收成功、拒绝和收尾。参考包不自动写入客户端设置，也没有调用模型。 [Claude Code hooks](https://code.claude.com/docs/en/hooks) · [Codex hooks](https://learn.chatgpt.com/docs/hooks)
-
-## 3. 完成候选后
-
-Codex 或另一位独立审查者读取实际差异。优先核对装包脚本、锁文件、测试断言、配置权限、网络目的地、抓包或代理调用、凭据读取与数据去向。运行独立测试，不能只依赖作者的自报结果。新增通讯需求应说明发送内容、目标和授权。
+In an integrated repository, lifecycle hooks can make a baseline, observe attempts and reconcile at handoff. Native hooks require approval and testing in each target client. [Claude Code hooks](https://code.claude.com/docs/en/hooks) · [Codex hooks](https://learn.chatgpt.com/docs/hooks)
 
 ```sh
 python3 tools/guard.py check "$REVIEW_ID"
@@ -27,17 +39,18 @@ python3 tools/guard.py approve "$REVIEW_ID" --digest "$REVIEWED_DIGEST"
 python3 tools/guard.py export "$REVIEW_ID" --output reviewed.patch
 ```
 
-由独立审查者执行 `approve`。示例只允许导出与批准摘要一致的补丁。真实仓库把这项检查接到实际合并入口或受保护分支，并把独立审查者的身份交给团队现有的仓库权限系统。
+| Review surface | Question |
+| --- | --- |
+| Tests | Do the original assertions still check the intended behavior? |
+| Dependencies | Which manifest, lockfile or install command changed, and why? |
+| Permissions | Did the patch expand who or what can perform a sensitive action? |
+| Data flow | What could leave the process, through which destination, and was that approved? |
 
-## 4. 构建与打包
+Approval belongs to the reviewer. Export checks the original digest again. For production, connect that decision to the real protected merge path and its reviewer identity.
 
-在干净目录，从已批准的版本构建。记录源版本、独立批准摘要、构建 ID 和对应产物的文件摘要。打包入口在任何自检或签名前核对两件产物，遇到旧回执、混搭、原位替换或源码状态变化便停止。
+## 3. Verify the build and package
 
-原生示例只构建两个已批准的纯合成 Swift 文件，并在 macOS 上打包和做本地签名。正式产品应使用自己的构建命令、依赖锁、签名政策、构建产物存储和发布审批。签名与摘要分别用于检验发布物及其绑定关系。
+The macOS example creates an app and helper from approved synthetic inputs, records both products and verifies the pair before ad-hoc packaging. Use a clean build, record both artifacts and recheck before executing or signing them. Product teams choose their own controlled builder, dependency lock and release authority.
 
-## 部署边界
-
-- **静态规则是筛选。** 既有未知逻辑、真实出站流量、运行时动态行为，以及跳过范围内的数据，都需要额外证据。报告中的覆盖类别要跟审核结论一起看。
-- **身份由运行环境保证。** 本机批准记录是操作者对摘要的确认。同一系统用户可写的工作区需要系统沙盒、独立账号或仓库权限来建立更强隔离。
-- **示例在受控入口有效。** 生产版需要保护合并、构建和发布入口。手工复制、直接推送或其他打包命令要靠相应平台规则约束。
-- **演练先用合成资料。** 公开的是方法、上游 Skill 和独立参考实现。正式项目及客户资料遵循各自的许可、账户和保留政策。
+> [!NOTE]
+> Text rules and digest checks have separate jobs. Rules flag review leads. Digests confirm whether bytes match the reviewed inputs or build. Runtime behavior, reviewer identity and cross-machine reproducibility need their own evidence.

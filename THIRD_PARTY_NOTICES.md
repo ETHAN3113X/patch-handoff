@@ -1,7 +1,14 @@
-# Provenance and third-party notices
+# Credits and third-party notices
 
-Curated by: YiEthan.
+[Home](README.md) · [Skill library](docs/SKILLS.md) · [MITNC guide](docs/MITNC.md)
 
-The bundled `security-and-hardening` and `code-review-and-quality` skills and their supporting references come from Addy Osmani’s [agent-skills](https://github.com/addyosmani/agent-skills/tree/6d9652ef3c1d10676d2bd61284e66c86cd3c6b41), pinned to `6d9652ef3c1d10676d2bd61284e66c86cd3c6b41`. Each skill retains its MIT license and original copyright notice. See [file checksums](skills/UPSTREAM.json).
+| Component | Attribution | Terms or source |
+| --- | --- | --- |
+| Security and Hardening | Addy Osmani | [MIT notice](skills/security-and-hardening/LICENSE) |
+| Code Review and Quality | Addy Osmani | [MIT notice](skills/code-review-and-quality/LICENSE) |
+| MITNC reference | The Shop | [Pinned MITNC-1.0 text](https://github.com/the-shop/mitnc/blob/c60939f0d38bcd3368c16680de33d2cf96adb87a/LICENSE) |
+| Patch Handoff reference demo, public documentation and original cover | Created and curated by [ethan3113x](https://github.com/ETHAN3113X) | Separate from the bundled upstream Skills. |
 
-The reference demo and guides in this bundle are separate from those two upstream skills. The upstream MIT notices apply to the upstream components. This bundle does not amend a downstream project’s existing license.
+> **Pin:** The two Skill trees are bundled from [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills/tree/6d9652ef3c1d10676d2bd61284e66c86cd3c6b41), commit `6d9652ef3c1d10676d2bd61284e66c86cd3c6b41`. See [the file manifest](skills/UPSTREAM.json).
+
+The upstream MIT notices apply to those Skills. The MITNC guide explains a publication option. This repository does not change downstream projects' licenses.
